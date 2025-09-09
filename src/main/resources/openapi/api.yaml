@@ -1,0 +1,368 @@
+openapi: 3.1.0
+info:
+  title: Languages Courses Platform API
+  description: API para gestión de usuarios, cursos y matrículas siguiendo JSON:API.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080/api/v1
+
+tags:
+  - name: Usuarios
+  - name: Cursos
+  - name: Matriculas
+
+paths:
+  /usuarios:
+    post:
+      tags: [Usuarios]
+      summary: Registrar un nuevo usuario
+      operationId: registerUser
+      requestBody:
+        required: true
+        content:
+          application/vnd.api+json:
+            schema:
+              $ref: '#/components/schemas/JsonApiUsuarioCreate'
+      responses:
+        "201":
+          description: Usuario creado exitosamente
+          content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/JsonApiUsuario'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JsonApiUsuario'
+    get:
+      tags: [Usuarios]
+      summary: Listar usuarios
+      operationId: getAllUsers
+      parameters:
+        - in: query
+          name: filter[rol]
+          schema:
+            type: string
+            enum: [ADMIN, PROFESOR, ALUMNO]
+          description: Filtrar por rol
+      responses:
+        "200":
+          description: Lista de usuarios
+          content:
+            application/vnd.api+json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/JsonApiUsuario'
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/JsonApiUsuario'
+
+  /cursos:
+    post:
+      tags: [Cursos]
+      summary: Crear un curso (solo admin)
+      operationId: createCourse
+      requestBody:
+        required: true
+        content:
+          application/vnd.api+json:
+            schema:
+              $ref: '#/components/schemas/JsonApiCursoCreate'
+      responses:
+        "201":
+          description: Curso creado
+          content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/JsonApiCurso'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JsonApiCurso'
+    get:
+      tags: [Cursos]
+      summary: Listar cursos disponibles
+      operationId: getAllCourses
+      parameters:
+        - in: query
+          name: filter[idioma]
+          schema:
+            type: string
+        - in: query
+          name: filter[nivel]
+          schema:
+            type: string
+            enum: [A1, A2, B1, B2, C1, C2]
+      responses:
+        "200":
+          description: Lista de cursos
+          content:
+            application/vnd.api+json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/JsonApiCurso'
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/JsonApiCurso'
+
+  /matriculas:
+    post:
+      tags: [Matriculas]
+      summary: Inscribir un alumno en un curso
+      operationId: registerStudentCourse
+      requestBody:
+        required: true
+        content:
+          application/vnd.api+json:
+            schema:
+              $ref: '#/components/schemas/JsonApiMatriculaCreate'
+      responses:
+        "201":
+          description: Matrícula creada
+          content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/JsonApiMatricula'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JsonApiMatricula'
+    get:
+      tags: [Matriculas]
+      summary: Listar matrículas
+      operationId: getAllMatriculas
+      parameters:
+        - in: query
+          name: filter[estado]
+          schema:
+            type: string
+            enum: [PENDIENTE, APROBADA, RECHAZADA, FINALIZADA]
+      responses:
+        "200":
+          description: Lista de matrículas
+          content:
+            application/vnd.api+json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/JsonApiMatricula'
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/JsonApiMatricula'
+
+  /matriculas/{id}/estado:
+    patch:
+      tags: [Matriculas]
+      summary: Actualizar estado de una matrícula
+      operationId: updateCourses
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/vnd.api+json:
+            schema:
+              type: object
+              properties:
+                data:
+                  type: object
+                  properties:
+                    type:
+                      type: string
+                      enum: [matriculas]
+                    id:
+                      type: string
+                    attributes:
+                      type: object
+                      properties:
+                        estado:
+                          type: string
+                          enum: [PENDIENTE, APROBADA, RECHAZADA, FINALIZADA]
+      responses:
+        "200":
+          description: Estado actualizado
+          content:
+            application/vnd.api+json:
+              schema:
+                $ref: '#/components/schemas/JsonApiMatricula'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JsonApiMatricula'
+
+components:
+  schemas:
+    # ================== Usuarios ==================
+    JsonApiUsuarioCreate:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            type:
+              type: string
+              enum: [usuarios]
+            attributes:
+              type: object
+              required: [nombre, email, rol]
+              properties:
+                nombre:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                rol:
+                  type: string
+                  enum: [ADMIN, PROFESOR, ALUMNO]
+
+    JsonApiUsuario:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            type:
+              type: string
+              enum: [usuarios]
+            id:
+              type: string
+            attributes:
+              type: object
+              properties:
+                nombre:
+                  type: string
+                email:
+                  type: string
+                rol:
+                  type: string
+
+    # ================== Cursos ==================
+    JsonApiCursoCreate:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            type:
+              type: string
+              enum: [cursos]
+            attributes:
+              type: object
+              required: [titulo, idioma, nivel, cupoMaximo]
+              properties:
+                titulo:
+                  type: string
+                idioma:
+                  type: string
+                nivel:
+                  type: string
+                  enum: [A1, A2, B1, B2, C1, C2]
+                cupoMaximo:
+                  type: integer
+                fechaInicio:
+                  type: string
+                  format: date
+                fechaFin:
+                  type: string
+                  format: date
+
+    JsonApiCurso:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            type:
+              type: string
+              enum: [cursos]
+            id:
+              type: string
+            attributes:
+              type: object
+              properties:
+                titulo:
+                  type: string
+                idioma:
+                  type: string
+                nivel:
+                  type: string
+                cupoMaximo:
+                  type: integer
+                cupoDisponible:
+                  type: integer
+                fechaInicio:
+                  type: string
+                  format: date
+                fechaFin:
+                  type: string
+                  format: date
+
+    # ================== Matrículas ==================
+    JsonApiMatriculaCreate:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            type:
+              type: string
+              enum: [matriculas]
+            attributes:
+              type: object
+              required: [usuarioId, cursoId]
+              properties:
+                usuarioId:
+                  type: string
+                cursoId:
+                  type: string
+
+    JsonApiMatricula:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            type:
+              type: string
+              enum: [matriculas]
+            id:
+              type: string
+            attributes:
+              type: object
+              properties:
+                usuarioId:
+                  type: string
+                cursoId:
+                  type: string
+                estado:
+                  type: string
+                  enum: [PENDIENTE, APROBADA, RECHAZADA, FINALIZADA]
+                fechaRegistro:
+                  type: string
+                  format: date-time
