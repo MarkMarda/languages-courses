@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: language-courses
+  profiles:
+    active: dev
